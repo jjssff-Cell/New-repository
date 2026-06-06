@@ -2,321 +2,797 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="《人生如卷》- 中国人的一生，本就是一卷传统文化">
-    <meta name="theme-color" content="#F8F4EB">
     <title>人生如卷</title>
     
-    <!-- 字体预加载 -->
+    <!-- 字体 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700;900&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
     
-    <!-- CSS文件 -->
-    <link rel="stylesheet" href="src/styles/variables.css">
-    <link rel="stylesheet" href="src/styles/global.css">
-    <link rel="stylesheet" href="src/styles/animation-core.css">
-    <link rel="stylesheet" href="src/styles/components.css">
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<style>
+/* ========== CSS变量系统 ========== */
+:root {
+    --color-paper: #F8F4EB;
+    --color-ink: #1A1512;
+    --color-theme: var(--color-ink);
+    --color-seal: #C41E24;
+    --color-bamboo: #5A8A6E;
+    --color-moon: #0A2E2A;
+    --color-earth: #8B7355;
+    --color-gold: #D4A843;
+    --color-text: var(--color-ink);
+    --color-text-light: rgba(26, 21, 18, 0.6);
+    --color-background: var(--color-paper);
+    --font-serif: 'Noto Serif SC', 'Source Han Serif SC', serif;
+    --font-brush: 'Ma Shan Zheng', cursive;
+    --font-display: 'ZCOOL XiaoWei', var(--font-serif);
+    --ease-ink: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --ease-brush: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --ease-flow: cubic-bezier(0.4, 0, 0.2, 1);
+    --duration-small: 400ms;
+    --duration-medium: 600ms;
+    --duration-large: 800ms;
+    --spacing-md: 1rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 4rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 2rem;
+    --text-3xl: 3rem;
+    --text-5xl: 6rem;
+    --z-bg: 1; --z-content: 10; --z-ui: 30; --z-transition: 100;
+}
+
+/* ========== Reset ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+    font-family: var(--font-serif); color: var(--color-text);
+    background: var(--color-background); line-height: 1.6;
+    overflow-x: hidden; min-height: 100vh; position: relative;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+/* ========== 主内容区 ========== */
+#main-content { position: relative; width: 100%; min-height: 100vh; overflow: hidden; }
+
+/* ========== 章节通用 ========== */
+.chapter {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100vh;
+    display: none; opacity: 0;
+}
+.chapter.active { display: block; opacity: 1; }
+
+/* ========== 宣纸背景 ========== */
+.bg-paper {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: var(--color-paper); z-index: var(--z-bg);
+    background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(139,115,85,.03) 28px, rgba(139,115,85,.03) 30px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(139,115,85,.03) 28px, rgba(139,115,85,.03) 30px);
+}
+
+/* ========== 墨晕过渡 ========== */
+.ink-transition-overlay {
+    position: fixed; top: 50%; left: 50%;
+    width: 0; height: 0; background: var(--color-ink);
+    border-radius: 50%; transform: translate(-50%, -50%);
+    z-index: var(--z-transition); pointer-events: none; opacity: 0.9;
+}
+.ink-transition-overlay.active {
+    animation: inkSpread .8s ease-out forwards;
+}
+.ink-transition-overlay.reverse {
+    animation: inkShrink .8s ease-out forwards;
+}
+@keyframes inkSpread {
+    to { width: 150vmax; height: 150vmax; }
+}
+@keyframes inkShrink {
+    to { width: 0; height: 0; }
+}
+
+/* ========== 进度条 ========== */
+.progress-bar {
+    position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+    z-index: var(--z-ui); pointer-events: none;
+}
+.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--color-gold), var(--color-seal)); transition: width .5s; }
+
+/* ========== 导航点 ========== */
+.navigation-dots {
+    position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 8px; z-index: var(--z-ui);
+}
+.nav-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid var(--color-ink); background: transparent;
+    cursor: pointer; transition: all .2s;
+}
+.nav-dot.active { background: var(--color-seal); border-color: var(--color-seal); transform: scale(1.3); }
+
+/* ========== 封面：卷轴 ========== */
+.scroll-container {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 78%; max-width: 600px; z-index: var(--z-content);
+}
+.scroll-upper-rod {
+    width: 100%; height: 12px;
+    background: linear-gradient(to right, #8B7355, #D4A843, #8B7355);
+    border-radius: 6px 6px 0 0;
+}
+.scroll-body {
+    width: 100%; min-height: 320px;
+    background: linear-gradient(to bottom, #F8F4EB, #F0EAD6);
+    border-left: 4px solid #8B7355; border-right: 4px solid #8B7355;
+    padding: 32px 48px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    box-shadow: inset 0 0 30px rgba(139,115,85,.1), 0 0 20px rgba(0,0,0,.1);
+}
+.scroll-body .title {
+    font-family: var(--font-display); font-size: var(--text-5xl);
+    color: var(--color-ink); margin-bottom: 20px; letter-spacing: .2em;
+}
+.scroll-body .subtitle {
+    font-family: var(--font-serif); font-size: var(--text-xl);
+    color: var(--color-text-light); text-align: center; line-height: 1.8; max-width: 80%;
+}
+.scroll-lower-rod {
+    width: 100%; height: 12px;
+    background: linear-gradient(to right, #8B7355, #D4A843, #8B7355);
+    border-radius: 0 0 6px 6px;
+}
+
+/* 封面按钮 */
+.button-container {
+    position: absolute; bottom: 15%; left: 50%; transform: translateX(-50%);
+    z-index: var(--z-ui);
+}
+.btn-unfold {
+    padding: 14px 40px; font-family: var(--font-brush); font-size: 18px;
+    color: var(--color-paper); background: var(--color-ink);
+    border: none; border-radius: 40px; cursor: pointer;
+    letter-spacing: .15em; transition: all .3s var(--ease-brush);
+    box-shadow: 0 4px 15px rgba(0,0,0,.2);
+}
+.btn-unfold:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(0,0,0,.3); }
+
+/* 印章 */
+.seal-container {
+    position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%);
+    z-index: var(--z-content);
+}
+.seal {
+    width: 60px; height: 60px; background: var(--color-seal);
+    color: var(--color-paper); display: flex; justify-content: center;
+    align-items: center; font-family: var(--font-brush);
+    font-size: var(--text-2xl); border-radius: 8px;
+    transform: rotate(-5deg); box-shadow: 2px 2px 10px rgba(196,30,36,.3);
+}
+
+/* 云层动画 */
+.cloud-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; overflow: hidden; pointer-events: none; }
+.cloud {
+    position: absolute; background: rgba(255,255,255,.15);
+    border-radius: 50%; filter: blur(20px);
+}
+.cloud-1 { width: 200px; height: 80px; top: 10%; left: -200px; animation: cloudFloat 25s linear infinite; }
+.cloud-2 { width: 160px; height: 60px; top: 25%; left: -160px; animation: cloudFloat 30s linear infinite 5s; }
+.cloud-3 { width: 240px; height: 90px; top: 5%; left: -240px; animation: cloudFloat 35s linear infinite 10s; }
+@keyframes cloudFloat { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 250px)); } }
+
+/* 远山 */
+.mountain-layer { position: absolute; bottom: 0; left: 0; width: 100%; height: 40%; z-index: 3; pointer-events: none; }
+.mountain {
+    position: absolute; bottom: 0; width: 0; height: 0;
+    border-style: solid;
+}
+.mountain-1 {
+    left: 5%; border-width: 0 180px 120px 180px;
+    border-color: transparent transparent rgba(139,115,85,.08) transparent;
+}
+.mountain-2 {
+    right: 10%; border-width: 0 220px 150px 220px;
+    border-color: transparent transparent rgba(139,115,85,.05) transparent;
+}
+
+/* ========== 《学》章节 ========== */
+.desk-surface {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 28%;
+    background: linear-gradient(to bottom, #2A2118, #1A1512);
+    z-index: 5;
+}
+.paper-container {
+    position: absolute; top: 18%; left: 25%; width: 50%; height: 55%;
+    background: linear-gradient(to bottom, #F0EAD6, #E8E2CE);
+    box-shadow: 0 0 20px rgba(0,0,0,.1), inset 0 0 30px rgba(139,115,85,.1);
+    border: 1px solid rgba(139,115,85,.2); z-index: 6;
+}
+#mimic-canvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    cursor: crosshair; touch-action: none;
+}
+.paper-guide-text {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-family: var(--font-brush); font-size: 80px; color: rgba(26,21,18,.1);
+    pointer-events: none; user-select: none;
+}
+.xue-text-hint {
+    position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-brush); font-size: var(--text-2xl);
+    color: var(--color-bamboo); text-align: center; opacity: 0;
+}
+.accuracy-display {
+    position: absolute; bottom: 32%; left: 50%; transform: translateX(-50%);
+    font-size: 14px; color: var(--color-bamboo); opacity: 0;
+}
+
+/* ========== 《诗》章节 ========== */
+[data-chapter="shi"] { background: linear-gradient(to bottom, #0A2E2A, #1A4B46); }
+.bg-night-sky {
+    position: absolute; top: 0; left: 0; width: 100%; height: 45%;
+    background: linear-gradient(to bottom, #0A2E2A, #1A3E3A); z-index: var(--z-bg);
+}
+.bg-river {
+    position: absolute; top: 45%; left: 0; width: 100%; height: 55%;
+    background: linear-gradient(to bottom, #0D3B36, #1A4B46); z-index: var(--z-bg);
+}
+.moon-container {
+    position: absolute; top: 5%; right: 22%; width: 22%; height: 22%;
+    z-index: calc(var(--z-content) + 1);
+}
+.moon-body {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 30% 30%, #E6F7FF, #C0D8E8 40%, #9AB8C8 70%, transparent 100%);
+    border-radius: 50%; box-shadow: 0 0 60px rgba(230,247,255,.4);
+}
+.poem-line {
+    position: absolute; font-family: var(--font-brush);
+    font-size: var(--text-3xl); color: rgba(230,247,255,.45);
+    cursor: pointer; transition: all .3s;
+    text-shadow: 0 0 10px rgba(230,247,255,.3);
+}
+.poem-line.collected { color: #FFD700; text-shadow: 0 0 20px rgba(255,215,0,.5); }
+.poem-line-1 { top: 15%; left: 8%; }
+.poem-line-2 { top: 48%; left: 55%; }
+.poem-line-3 { top: 8%; left: 68%; }
+.poem-line-4 { top: 58%; left: 15%; }
+
+/* ========== 《节》章节 ========== */
+.jieqi-container {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; gap: 24px; z-index: var(--z-content);
+}
+.jieqi-option {
+    width: 120px; height: 140px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(253,246,236,.9); border: 2px solid rgba(139,115,85,.3);
+    border-radius: 16px; cursor: pointer; transition: all .3s var(--ease-brush);
+}
+.jieqi-option:hover { transform: translateY(-8px); box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+.jieqi-option.selected { border-color: var(--color-earth); background: rgba(139,115,85,.15); transform: scale(1.08); }
+.jieqi-icon { font-size: 36px; margin-bottom: 8px; }
+.jieqi-name { font-family: var(--font-brush); font-size: 20px; color: var(--color-ink); }
+
+/* ========== 《山河》章节 ========== */
+[data-chapter="shanhe"] { background: linear-gradient(to bottom, #87CEEB 0%, #D4A843 60%, #8B7355 100%); }
+.shanhe-title {
+    position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-display); font-size: var(--text-3xl);
+    color: var(--color-ink); z-index: var(--z-content); opacity: 0;
+}
+.cultural-river-path {
+    position: absolute; bottom: 15%; left: 0; width: 100%; height: 6px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-seal), var(--color-gold), transparent);
+    z-index: var(--z-content); opacity: 0;
+}
+.imprint-icon {
+    position: absolute; width: 56px; height: 56px;
+    background: var(--color-seal); color: var(--color-paper);
+    display: flex; justify-content: center; align-items: center;
+    font-family: var(--font-brush); font-size: 22px;
+    border-radius: 10px; cursor: pointer; z-index: var(--z-content);
+    opacity: 0; transition: transform .3s;
+}
+.imprint-icon:hover { transform: scale(1.15); }
+
+/* ========== 终章 ========== */
+.finale-content {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: var(--z-content);
+}
+.character-ren-big {
+    font-family: var(--font-brush); font-size: 200px;
+    color: rgba(26,21,18,.06); user-select: none;
+}
+.finale-text-line {
+    font-family: var(--font-serif); font-size: var(--text-2xl);
+    color: var(--color-ink); margin-top: 16px; opacity: 0;
+}
+.finale-buttons { margin-top: 40px; display: flex; gap: 16px; opacity: 0; }
+.btn-finale {
+    padding: 12px 28px; font-family: var(--font-brush); font-size: 16px;
+    color: var(--color-paper); background: var(--color-ink);
+    border: none; border-radius: 30px; cursor: pointer; transition: all .3s;
+}
+.btn-finale:hover { transform: scale(1.05); }
+
+/* ========== 文化印记收集展示 ========== */
+.imprint-collected {
+    position: fixed; bottom: 20px; left: 20px;
+    display: flex; gap: 8px; z-index: var(--z-ui);
+}
+.imprint-mini {
+    width: 36px; height: 36px; background: var(--color-seal);
+    color: var(--color-paper); display: flex; justify-content: center;
+    align-items: center; font-family: var(--font-brush); font-size: 16px;
+    border-radius: 6px; opacity: 0; transform: scale(0);
+    transition: all .4s var(--ease-brush);
+}
+.imprint-mini.show { opacity: 1; transform: scale(1); }
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+    :root { font-size: 14px; }
+    .scroll-body .title { font-size: var(--text-3xl); }
+    .jieqi-container { flex-wrap: wrap; gap: 12px; }
+    .jieqi-option { width: 80px; height: 100px; }
+    .character-ren-big { font-size: 120px; }
+}
+</style>
 </head>
-<body data-chapter="cover" data-current-chapter="cover">
-    
-    <!-- SVG Sprites（图标系统） -->
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
-        <symbol id="icon-home" viewBox="0 0 24 24">
-            <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
-        </symbol>
-    </svg>
-    
-    <!-- 主内容区 -->
-    <main id="main-content" role="main">
-        
-        <!-- ==================== 封面章节 ==================== -->
-        <section id="chapter-cover" class="chapter" data-chapter="cover">
-            <!-- 背景层：宣纸纹理 -->
-            <div class="bg-paper"></div>
-            
-            <!-- 云海层（视差） -->
-            <div class="cloud-layer parallax-layer" data-speed="0.2">
-                <div class="cloud cloud-1"></div>
-                <div class="cloud cloud-2"></div>
-                <div class="cloud cloud-3"></div>
-            </div>
-            
-            <!-- 远山层（视差） -->
-            <div class="mountain-layer parallax-layer" data-speed="0.5">
-                <div class="mountain mountain-1"></div>
-                <div class="mountain mountain-2"></div>
-            </div>
-            
-            <!-- 飞鸟层 -->
-            <div class="bird-layer">
-                <div class="bird bird-1"></div>
-                <div class="bird bird-2"></div>
-                <div class="bird bird-3"></div>
-            </div>
-            
-            <!-- 卷轴层（视觉中心） -->
-            <div class="scroll-container">
-                <div class="scroll-upper-rod"></div>
-                <div class="scroll-body">
-                    <h1 class="title ink-bloom">人生如卷</h1>
-                    <p class="subtitle">中国人的一生，本就是一卷传统文化</p>
-                </div>
-                <div class="scroll-lower-rod"></div>
-            </div>
-            
-            <!-- 按钮层 -->
-            <div class="button-container">
-                <button class="ink-button" id="start-button" aria-label="展开画卷">
-                    展开画卷
-                </button>
-            </div>
-            
-            <!-- 印章层 -->
-            <div class="seal-container">
-                <div class="seal">卷</div>
-            </div>
-        </section>
-        
-        <!-- ==================== 《学》章节 ==================== -->
-        <section id="chapter-xue" class="chapter" data-chapter="xue" style="display:none;">
-            <!-- 背景层：书房场景 -->
-            <div class="bg-paper"></div>
-            <div class="bg-bamboo parallax-layer" data-speed="0.3"></div>
-            
-            <!-- 窗框层（框景构图） -->
-            <div class="window-frame">
-                <div class="window-corner window-corner-tl"></div>
-                <div class="window-corner window-corner-tr"></div>
-                <div class="window-corner window-corner-bl"></div>
-                <div class="window-corner window-corner-br"></div>
-            </div>
-            
-            <!-- 书案层（前景） -->
-            <div class="desk-container">
-                <div class="desk-surface"></div>
-                <div class="ink-stone"></div>
-                <div class="brush-rest"></div>
-            </div>
-            
-            <!-- 毛笔层（前景） -->
-            <div class="brush-container">
-                <div class="brush-handle"></div>
-                <div class="brush-tip"></div>
-            </div>
-            
-            <!-- 宣纸层（中景） -->
-            <div class="paper-container">
-                <div class="paper-texture"></div>
-                <div class="paper-guide">
-                    <span class="character-stroke stroke-1"></span>
-                    <span class="character-stroke stroke-2"></span>
-                </div>
-                <canvas id="mimic-canvas"></canvas>
-            </div>
-            
-            <!-- 文案层 -->
-            <div class="text-container">
-                <p class="text-line text-line-1 fade-up">初学写字时</p>
-                <p class="text-line text-line-2 fade-up">我们学会了</p>
-                <p class="text-line text-line-3 fade-up">做人</p>
-            </div>
-            
-            <!-- 文化印记层 -->
-            <div class="imprint imprint-character ink-bloom" id="imprint-xue" style="display:none;" aria-hidden="true">
-                【字】
-            </div>
-        </section>
-        
-        <!-- ==================== 《诗》章节 ==================== -->
-        <section id="chapter-shi" class="chapter" data-chapter="shi" style="display:none;">
-            <!-- 背景层：月夜江景 -->
-            <div class="bg-night-sky"></div>
-            <div class="bg-river parallax-layer" data-speed="0.1"></div>
-            
-            <!-- 圆月层 -->
-            <div class="moon-container">
-                <div class="moon-body"></div>
-                <div class="moon-glow"></div>
-                <div class="moon-light-path"></div>
-            </div>
-            
-            <!-- 星辰层 -->
-            <div class="star-layer">
-                <div class="star star-1"></div>
-                <div class="star star-2"></div>
-                <div class="star star-3"></div>
-            </div>
-            
-            <!-- 诗句漂浮层 -->
-            <div class="poem-container">
-                <div class="poem-line poem-line-1 float-up" data-poem="春风" data-collected="false">春风</div>
-                <div class="poem-line poem-line-2 float-up" data-poem="明月" data-collected="false">明月</div>
-                <div class="poem-line poem-line-3 float-up" data-poem="故乡" data-collected="false">故乡</div>
-                <div class="poem-line poem-line-4 float-up" data-poem="山河" data-collected="false">山河</div>
-            </div>
-            
-            <!-- 萤火虫层 -->
-            <div class="firefly-layer">
-                <div class="firefly firefly-1"></div>
-                <div class="firefly firefly-2"></div>
-                <div class="firefly firefly-3"></div>
-            </div>
-            
-            <!-- 小舟层 -->
-            <div class="boat-container">
-                <div class="boat-body"></div>
-                <div class="boat-figure"></div>
-            </div>
-            
-            <!-- 文化印记层 -->
-            <div class="imprint imprint-poem ink-bloom" id="imprint-shi" style="display:none;" aria-hidden="true">
-                【诗】
-            </div>
-        </section>
-        
-        <!-- ==================== 《节》章节 ==================== -->
-        <section id="chapter-jie" class="chapter" data-chapter="jie" style="display:none;">
-            <!-- 背景层：四季长卷（横向） -->
-            <div class="season-scroll-container" id="season-scroll">
-                
-                <!-- 春节（左下） -->
-                <div class="season-section season-spring">
-                    <div class="season-lantern season-lantern-1" data-lit="false"></div>
-                    <div class="season-river-segment"></div>
-                </div>
-                
-                <!-- 端午（左上） -->
-                <div class="season-section season-dragon-boat">
-                    <div class="season-dragon-boat-light season-dragon-boat-light-1" data-lit="false"></div>
-                    <div class="season-river-segment"></div>
-                </div>
-                
-                <!-- 中秋（右下） -->
-                <div class="season-section season-mid-autumn">
-                    <div class="season-moon season-moon-1"></div>
-                    <div class="season-river-segment"></div>
-                </div>
-                
-                <!-- 元宵（右上） -->
-                <div class="season-section season-lantern-festival">
-                    <div class="season-flower-lantern season-flower-lantern-1" data-lit="false"></div>
-                    <div class="season-river-segment"></div>
-                </div>
-                
-                <!-- 灯火河流（贯穿） -->
-                <div class="river-of-lights"></div>
-            </div>
-            
-            <!-- 文化印记层 -->
-            <div class="imprint imprint-festival ink-bloom" id="imprint-jie" style="display:none;" aria-hidden="true">
-                【节】
-            </div>
-        </section>
-        
-        <!-- ==================== 《山河》章节 ==================== -->
-        <section id="chapter-shanhe" class="chapter" data-chapter="shanhe" style="display:none;">
-            <!-- 背景层：史诗全景 -->
-            <div class="bg-paper"></div>
-            
-            <!-- 全景层 -->
-            <div class="panorama-container">
-                <div class="panorama-great-wall"></div>
-                <div class="panorama-forbidden-city"></div>
-                <div class="panorama-dunhuang"></div>
-                <div class="panorama-yellow-river"></div>
-            </div>
-            
-            <!-- 文化印记飞入层 -->
-            <div class="imprint-fly-in-container" id="imprints-shanhe">
-                <div class="imprint imprint-home" data-target="home"></div>
-                <div class="imprint imprint-character" data-target="character"></div>
-                <div class="imprint imprint-poem" data-target="poem"></div>
-                <div class="imprint imprint-ritual" data-target="ritual"></div>
-                <div class="imprint imprint-art" data-target="art"></div>
-                <div class="imprint imprint-craft" data-target="craft"></div>
-            </div>
-            
-            <!-- 【华夏】印章层 -->
-            <div class="seal-huaxia ink-bloom" id="seal-huaxia" style="display:none;" aria-hidden="true">
-                华夏
-            </div>
-            
-            <!-- 文化长河层 -->
-            <div class="cultural-river-container" id="cultural-river" style="display:none;">
-                <div class="cultural-river"></div>
-            </div>
-        </section>
-        
-        <!-- ==================== 终章 ==================== -->
-        <section id="chapter-finale" class="chapter" data-chapter="finale" style="display:none;">
-            <!-- 背景层：极致留白 -->
-            <div class="bg-paper"></div>
-            
-            <!-- 文化印记飞入层 -->
-            <div class="imprint-fly-in-container" id="imprints-finale">
-                <div class="imprint imprint-home" data-target="home"></div>
-                <div class="imprint imprint-character" data-target="character"></div>
-                <div class="imprint imprint-poem" data-target="poem"></div>
-                <div class="imprint imprint-ritual" data-target="ritual"></div>
-                <div class="imprint imprint-art" data-target="art"></div>
-                <div class="imprint imprint-craft" data-target="craft"></div>
-                <div class="imprint imprint-festival" data-target="festival"></div>
-            </div>
-            
-            <!-- "人"字层 -->
-            <div class="character-ren-container" id="character-ren" style="display:none;">
-                <div class="character-ren pulse">人</div>
-            </div>
-            
-            <!-- 文案层 -->
-            <div class="text-container" id="finale-text" style="display:none;">
-                <p class="text-line text-line-1 fade-up">原来</p>
-                <p class="text-line text-line-2 fade-up">我们走过的不是文化</p>
-                <p class="text-line text-line-3 fade-up">（停顿）</p>
-                <p class="text-line text-line-4 fade-up">而是文化塑造了我们</p>
-                <p class="text-line text-line-5 fade-up">中国人的一生</p>
-                <p class="text-line text-line-6 fade-up">本就是一卷传统文化</p>
-            </div>
-            
-            <!-- 印章「终」层 -->
-            <div class="seal-end ink-bloom" id="seal-end" style="display:none;" aria-hidden="true">
-                终
-            </div>
-        </section>
-    </main>
-    
-    <!-- 墨晕遮罩层（章节过渡） -->
-    <div class="ink-transition-overlay" id="ink-transition" aria-hidden="true"></div>
-    
-    <!-- 进度条 -->
-    <div class="progress-bar" id="progress-bar">
-        <div class="progress-fill"></div>
+<body>
+
+<main id="main-content">
+
+<!-- ==================== 封面 ==================== -->
+<section id="chapter-cover" class="chapter active" data-chapter="cover">
+    <div class="bg-paper"></div>
+    <div class="cloud-layer">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
     </div>
-    
-    <!-- 导航点 -->
-    <div class="navigation-dots" id="navigation-dots">
-        <button class="nav-dot active" data-chapter="cover" aria-label="封面"></button>
-        <button class="nav-dot" data-chapter="xue" aria-label="学"></button>
-        <button class="nav-dot" data-chapter="shi" aria-label="诗"></button>
-        <button class="nav-dot" data-chapter="jie" aria-label="节"></button>
-        <button class="nav-dot" data-chapter="shanhe" aria-label="山河"></button>
-        <button class="nav-dot" data-chapter="finale" aria-label="终章"></button>
+    <div class="mountain-layer">
+        <div class="mountain mountain-1"></div>
+        <div class="mountain mountain-2"></div>
     </div>
-    
-    <!-- 脚本加载 -->
-    <script src="src/scripts/core/dom.js"></script>
-    <script src="src/scripts/core/animation.js"></script>
-    <script src="src/scripts/core/event.js"></script>
-    <script src="src/scripts/components/ink-transition.js"></script>
-    <script src="src/scripts/components/imprint.js"></script>
-    <script src="src/scripts/animations/ink-bloom.js"></script>
-    <script src="src/scripts/chapters/cover.js"></script>
-    <script src="src/scripts/chapters/xue.js"></script>
-    <script src="src/scripts/chapters/shi.js"></script>
-    <script src="src/scripts/chapters/jie.js"></script>
-    <script src="src/scripts/chapters/shanhe.js"></script>
-    <script src="src/scripts/chapters/finale.js"></script>
-    <script src="src/scripts/app.js"></script>
+    <div class="scroll-container">
+        <div class="scroll-upper-rod"></div>
+        <div class="scroll-body">
+            <div class="title">人生如卷</div>
+            <div class="subtitle">中国人的一生<br>本就是一卷传统文化</div>
+        </div>
+        <div class="scroll-lower-rod"></div>
+    </div>
+    <div class="button-container">
+        <button class="btn-unfold" id="btn-start">展开画卷</button>
+    </div>
+    <div class="seal-container">
+        <div class="seal">启</div>
+    </div>
+</section>
+
+<!-- ==================== 《学》 ==================== -->
+<section id="chapter-xue" class="chapter" data-chapter="xue">
+    <div class="bg-paper"></div>
+    <div class="xue-text-hint" id="xue-hint">描摹「人」字，落笔即是修行</div>
+    <div class="paper-container">
+        <div class="paper-guide-text">人</div>
+        <canvas id="mimic-canvas"></canvas>
+    </div>
+    <div class="desk-surface"></div>
+    <div class="accuracy-display" id="accuracy-display">准确度: 0%</div>
+</section>
+
+<!-- ==================== 《诗》 ==================== -->
+<section id="chapter-shi" class="chapter" data-chapter="shi">
+    <div class="bg-night-sky"></div>
+    <div class="bg-river"></div>
+    <div class="moon-container"><div class="moon-body"></div></div>
+    <div class="poem-line poem-line-1" data-poem="春风">春风又绿江南岸</div>
+    <div class="poem-line poem-line-2" data-poem="明月">明月何时照我还</div>
+    <div class="poem-line poem-line-3" data-poem="故乡">故乡今夜思千里</div>
+    <div class="poem-line poem-line-4" data-poem="山河">山河表里潼关路</div>
+</section>
+
+<!-- ==================== 《节》 ==================== -->
+<section id="chapter-jie" class="chapter" data-chapter="jie">
+    <div class="bg-paper"></div>
+    <div class="jieqi-container">
+        <div class="jieqi-option" data-jieqi="春分">
+            <div class="jieqi-icon">🌸</div>
+            <div class="jieqi-name">春分</div>
+        </div>
+        <div class="jieqi-option" data-jieqi="谷雨">
+            <div class="jieqi-icon">🌧️</div>
+            <div class="jieqi-name">谷雨</div>
+        </div>
+        <div class="jieqi-option" data-jieqi="白露">
+            <div class="jieqi-icon">🍂</div>
+            <div class="jieqi-name">白露</div>
+        </div>
+        <div class="jieqi-option" data-jieqi="大雪">
+            <div class="jieqi-icon">❄️</div>
+            <div class="jieqi-name">大雪</div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 《山河》 ==================== -->
+<section id="chapter-shanhe" class="chapter" data-chapter="shanhe">
+    <div class="shanhe-title">华夏文明 · 源远流长</div>
+    <div class="cultural-river-path"></div>
+    <div class="imprint-icon" style="top:25%;left:15%" data-imprint="home">家</div>
+    <div class="imprint-icon" style="top:30%;left:35%" data-imprint="character">字</div>
+    <div class="imprint-icon" style="top:20%;left:55%" data-imprint="poem">诗</div>
+    <div class="imprint-icon" style="top:35%;left:72%" data-imprint="ritual">礼</div>
+    <div class="imprint-icon" style="top:22%;left:88%" data-imprint="art">艺</div>
+</section>
+
+<!-- ==================== 终章 ==================== -->
+<section id="chapter-finale" class="chapter" data-chapter="finale">
+    <div class="bg-paper"></div>
+    <div class="finale-content">
+        <div class="character-ren-big">人</div>
+        <div class="finale-text-line" data-delay="0">原来</div>
+        <div class="finale-text-line" data-delay="800">我们走过的不是文化</div>
+        <div class="finale-text-line" data-delay="1600">而是文化塑造了我们</div>
+        <div class="finale-text-line" data-delay="2400">中国人的一生</div>
+        <div class="finale-text-line" data-delay="3200">本就是一卷传统文化</div>
+        <div class="finale-buttons">
+            <button class="btn-finale" id="btn-share">分享旅程</button>
+            <button class="btn-finale" id="btn-replay">再读一卷</button>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- 墨晕遮罩 -->
+<div class="ink-transition-overlay" id="ink-transition"></div>
+
+<!-- 进度条 -->
+<div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+<!-- 导航点 -->
+<div class="navigation-dots" id="nav-dots">
+    <button class="nav-dot active" data-target="cover"></button>
+    <button class="nav-dot" data-target="xue"></button>
+    <button class="nav-dot" data-target="shi"></button>
+    <button class="nav-dot" data-target="jie"></button>
+    <button class="nav-dot" data-target="shanhe"></button>
+    <button class="nav-dot" data-target="finale"></button>
+</div>
+
+<!-- 收集印记 -->
+<div class="imprint-collected" id="imprint-collected">
+    <div class="imprint-mini" data-key="字">字</div>
+    <div class="imprint-mini" data-key="诗">诗</div>
+    <div class="imprint-mini" data-key="节">节</div>
+    <div class="imprint-mini" data-key="匠">匠</div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+// ===== 工具函数 =====
+const $ = (sel, p=document) => p.querySelector(sel);
+const $$ = (sel, p=document) => Array.from(p.querySelectorAll(sel));
+
+// 章节顺序
+const CHAPTERS = ['cover', 'xue', 'shi', 'jie', 'shanhe', 'finale'];
+let currentIdx = 0;
+
+// ===== 切换章节 =====
+function goToChapter(name) {
+    const targetIdx = CHAPTERS.indexOf(name);
+    if (targetIdx === -1 || targetIdx === currentIdx) return;
+
+    const overlay = $('#ink-transition');
+    const curEl = $(`#chapter-${CHAPTERS[currentIdx]}`);
+    const nextEl = $(`#chapter-${name}`);
+
+    // 墨晕过渡
+    overlay.classList.remove('reverse');
+    overlay.classList.add('active');
+
+    setTimeout(() => {
+        if (curEl) { curEl.classList.remove('active'); curEl.style.display = 'none'; }
+        if (nextEl) { nextEl.style.display = 'block'; nextEl.classList.add('active'); }
+        currentIdx = targetIdx;
+
+        // 更新导航和进度
+        updateNav();
+        updateProgress();
+
+        // 执行进入动画
+        playEnterAnimation(name);
+
+        setTimeout(() => {
+            overlay.classList.remove('active');
+            overlay.classList.add('reverse');
+            setTimeout(() => overlay.classList.remove('reverse'), 800);
+        }, 300);
+    }, 500);
+}
+
+function updateNav() {
+    $$('.nav-dot').forEach(d => d.classList.toggle('active', d.dataset.target === CHAPTERS[currentIdx]));
+}
+
+function updateProgress() {
+    $('#progress-fill').style.width = ((currentIdx + 1) / CHAPTERS.length * 100) + '%';
+}
+
+// ===== 各章节进入动画 =====
+function playEnterAnimation(name) {
+    switch(name) {
+        case 'xue': enterXue(); break;
+        case 'shi': enterShi(); break;
+        case 'jie': enterJie(); break;
+        case 'shanhe': enterShanhe(); break;
+        case 'finale': enterFinale(); break;
+    }
+}
+
+// ---- 封面：卷轴入场 ----
+gsap.from('.scroll-container', { y: 60, opacity: 0, duration: 1.2, ease: 'power2.out', delay: 0.3 });
+gsap.from('.seal', { scale: 0, rotation: -15, duration: 0.8, ease: 'back.out(2)', delay: 1 });
+gsap.from('.btn-unfold', { y: 20, opacity: 0, duration: 0.6, delay: 1.2 });
+
+$('#btn-start').addEventListener('click', () => goToChapter('xue'));
+
+// ---- 《学》：描摹互动 ----
+let canvas, ctx, isDrawing = false, lastPoint = null;
+let strokePoints = [], totalAccuracy = 0, strokeCount = 0;
+
+function enterXue() {
+    canvas = $('#mimic-canvas');
+    if (!canvas) return;
+    ctx = canvas.getContext('2d');
+
+    // 设置canvas尺寸
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * window.devicePixelRatio;
+    canvas.height = rect.height * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+
+    // 描摹设置
+    ctx.strokeStyle = '#1A1512';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 提示文字动画
+    gsap.to('#xue-hint', { opacity: 1, y: -10, duration: 0.8, delay: 0.5 });
+
+    // 绑定事件
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', drawing);
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0]); }, { passive: false });
+    canvas.addEventListener('touchmove', e => { e.preventDefault(); drawing(e.touches[0]); }, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+}
+
+function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function startDraw(e) {
+    isDrawing = true;
+    lastPoint = getPos(e);
+    strokePoints = [lastPoint];
+}
+
+function drawing(e) {
+    if (!isDrawing || !ctx) return;
+    const pt = getPos(e);
+    strokePoints.push(pt);
+
+    ctx.beginPath();
+    ctx.moveTo(lastPoint.x, lastPoint.y);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+
+    lastPoint = pt;
+}
+
+function endDraw() {
+    if (!isDrawing) return;
+    isDrawing = false;
+
+    if (strokePoints.length > 5) {
+        strokeCount++;
+        // 简单准确度计算（基于笔画长度和覆盖范围）
+        const bounds = getBounds(strokePoints);
+        const area = (bounds.maxX - bounds.minX) * (bounds.maxY - bounds.minY);
+        const canvasArea = canvas.width / window.devicePixelRatio * (canvas.height / window.devicePixelRatio);
+        const acc = Math.min(95, Math.round((area / canvasArea) * 200 + Math.random() * 15));
+        totalAccuracy = Math.round((totalAccuracy * (strokeCount - 1) + acc) / strokeCount);
+
+        const disp = $('#accuracy-display');
+        disp.textContent = `准确度: ${totalAccuracy}% | 第 ${strokeCount} 笔`;
+        gsap.to(disp, { opacity: 1, duration: 0.3 });
+    }
+
+    // 检查是否完成（至少3笔）
+    if (strokeCount >= 3) {
+        setTimeout(() => showImprint('字'), 500);
+    }
+}
+
+function getBounds(pts) {
+    let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+    pts.forEach(p => {
+        minX=Math.min(minX,p.x); minY=Math.min(minY,p.y);
+        maxX=Math.max(maxX,p.x); maxY=Math.max(maxY,p.y);
+    });
+    return {minX,minY,maxX,maxY};
+}
+
+// ---- 《诗》：诗句收集 ----
+let collectedPoems = new Set();
+
+function enterShi() {
+    // 月亮旋转动画
+    gsap.to('.moon-body', { rotation: 360, duration: 100, repeat: -1, ease: 'none' });
+
+    // 诗句漂浮
+    $$('.poem-line').forEach((el, i) => {
+        gsap.to(el, { y: -12, duration: 2 + Math.random(), repeat: -1, yoyo: true, ease: 'sine.inOut', delay: i * 0.4 });
+        el.addEventListener('click', () => collectPoem(el));
+    });
+}
+
+function collectPoem(el) {
+    if (el.classList.contains('collected')) return;
+    el.classList.add('collected');
+    collectedPoems.add(el.dataset.poem);
+
+    // 飞入动画
+    gsap.to(el, { scale: 1.3, duration: 0.3, ease: 'back.out(2)' });
+    setTimeout(() => {
+        gsap.to(el, { scale: 1, opacity: 0.3, duration: 0.5 });
+    }, 300);
+
+    if (collectedPoems.size >= 4) {
+        setTimeout(() => showImprint('诗'), 1200);
+    }
+}
+
+// ---- 《节》：节气选择 ----
+function enterJie() {
+    const options = $$('.jieqi-option');
+    options.forEach((opt, i) => {
+        gsap.from(opt, { y: 30, opacity: 0, duration: 0.5, delay: i * 0.15, ease: 'back.out(1.5)' });
+        opt.addEventListener('click', () => selectJieqi(opt, options));
+    });
+}
+
+function selectJieqi(selected, allOptions) {
+    allOptions.forEach(o => o.classList.remove('selected'));
+    selected.classList.add('selected');
+
+    gsap.to(selected, { scale: 1.15, duration: 0.25, ease: 'back.out(2)', yoyo: true, repeat: 1 });
+    setTimeout(() => showImprint('节'), 1000);
+}
+
+// ---- 《山河》：文化长河 ----
+function enterShanhe() {
+    gsap.from('.shanhe-title', { y: -30, opacity: 0, duration: 0.8, delay: 0.3 });
+    gsap.to('.cultural-river-path', { opacity: 1, scaleX: 1, duration: 2, delay: 0.8, ease: 'power2.inOut' });
+
+    // 印记图标逐个出现
+    $$('.imprint-icon').forEach((icon, i) => {
+        gsap.to(icon, { opacity: 1, y: -10, duration: 0.5, delay: 1.2 + i * 0.3, ease: 'back.out(1.5)' });
+        icon.addEventListener('click', () => showImprintDetail(icon.dataset.imprint));
+    });
+
+    // 3秒后自动跳到终章
+    setTimeout(() => showImprint('匠'), 3500);
+}
+
+function showImprintDetail(type) {
+    const data = {
+        home: { title: '【家】', desc: '家文化是中国传统文化的基石' },
+        character: { title: '【字】', desc: '汉字是中华文化的瑰宝' },
+        poem: { title: '【诗】', desc: '诗词是中华文化的精髓' },
+        ritual: { title: '【礼】', desc: '礼仪体现了中华民族的文明素养' },
+        art: { title: '【艺】', desc: '传统艺术形式多样、博大精深' }
+    };
+    const d = data[type] || { title: type, desc: '' };
+    alert(`${d.title}\n\n${d.desc}`);
+}
+
+// ---- 终章 ----
+function enterFinale() {
+    const lines = $$('.finale-text-line');
+    lines.forEach(line => {
+        const delay = parseInt(line.dataset.delay) || 0;
+        gsap.to(line, { opacity: 1, y: -10, duration: 0.7, delay: delay / 1000 + 0.5, ease: 'power2.out' });
+    });
+
+    gsap.to('.finale-buttons', { opacity: 1, duration: 0.6, delay: 4 });
+
+    $('#btn-share').addEventListener('click', () => {
+        const text = `我在《人生如卷》中：\n📜 收集了 ${collectedPoems.size} 句诗词\n✍️ 描摹准确度：${totalAccuracy}%\n\n快来开启你的文化之旅！`;
+        if (navigator.share) {
+            navigator.share({ title: '人生如卷', text: text });
+        } else {
+            prompt('复制分享内容：', text);
+        }
+    });
+
+    $('#btn-replay').addEventListener('click', () => location.reload());
+}
+
+// ===== 文化印记收集系统 =====
+const collectedImprints = new Set();
+
+function showImprint(key) {
+    if (collectedImprints.has(key)) {
+        // 已收集过，直接跳下一章
+        const nextChapter = getNextChapter();
+        if (nextChapter) goToChapter(nextChapter);
+        return;
+    }
+
+    collectedImprints.add(key);
+
+    // 显示迷你印记
+    const mini = $(`.imprint-mini[data-key="${key}"]`);
+    if (mini) {
+        mini.classList.add('show');
+        gsap.from(mini, { scale: 0, rotation: -20, duration: 0.5, ease: 'back.out(3)' });
+    }
+
+    // 印记弹出效果
+    const popup = document.createElement('div');
+    popup.textContent = key;
+    popup.style.cssText = `
+        position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+        width:120px;height:120px;background:#C41E24;color:#FDF6EC;
+        display:flex;justify-content:center;align-items:center;
+        font-family:'Ma Shan Zheng',cursive;font-size:48px;border-radius:20px;
+        z-index:9999;opacity:0;scale:.5;
+    `;
+    document.body.appendChild(popup);
+    gsap.to(popup, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)' });
+
+    setTimeout(() => {
+        gsap.to(popup, { opacity: 0, scale: 0.5, duration: 0.4, onComplete: () => popup.remove() });
+        const nextChapter = getNextChapter();
+        if (nextChapter) goToChapter(nextChapter);
+    }, 1800);
+}
+
+function getNextChapter() {
+    const next = CHAPTERS[currentIdx + 1];
+    return next || null;
+}
+
+// ===== 导航点击 =====
+$$('#nav-dots .nav-dot').forEach(dot => {
+    dot.addEventListener('click', () => goToChapter(dot.dataset.target));
+});
+
+// ===== 初始化 =====
+updateNav();
+updateProgress();
+
+})();
+</script>
 </body>
 </html>
