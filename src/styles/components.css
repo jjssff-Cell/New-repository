@@ -1,0 +1,835 @@
+/* ============================================
+   组件样式 - 《人生如卷》
+   version: v1.0 (最终版)
+   ============================================ */
+
+/* ========== 封面章节组件 ========== */
+
+/* 卷轴容器 */
+.scroll-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 78%;
+    max-width: 600px;
+    z-index: var(--z-content);
+}
+
+/* 卷轴上杆 */
+.scroll-upper-rod {
+    width: 100%;
+    height: 12px;
+    background: linear-gradient(to right, #8B7355, #D4A843, #8B7355);
+    border-radius: 6px 6px 0 0;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* 卷轴主体 */
+.scroll-body {
+    width: 100%;
+    min-height: 300px;
+    background: linear-gradient(to bottom, #F8F4EB, #F0EAD6);
+    border-left: 4px solid #8B7355;
+    border-right: 4px solid #8B7355;
+    padding: var(--spacing-2xl) var(--spacing-xl);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 
+        inset 0 0 30px rgba(139, 115, 85, 0.1),
+        0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+/* 标题 */
+.scroll-body .title {
+    font-family: var(--font-display);
+    font-size: var(--text-5xl);
+    color: var(--color-ink);
+    margin-bottom: var(--spacing-lg);
+    letter-spacing: 0.2em;
+    text-align: center;
+}
+
+/* 副标题 */
+.scroll-body .subtitle {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-text-light);
+    text-align: center;
+    line-height: 1.8;
+    max-width: 80%;
+}
+
+/* 卷轴下杆 */
+.scroll-lower-rod {
+    width: 100%;
+    height: 12px;
+    background: linear-gradient(to right, #8B7355, #D4A843, #8B7355);
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* 按钮容器 */
+.button-container {
+    position: absolute;
+    bottom: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-ui);
+}
+
+/* 印章容器 */
+.seal-container {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-content);
+}
+
+.seal {
+    width: 60px;
+    height: 60px;
+    background: var(--color-seal);
+    color: var(--color-paper);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-brush);
+    font-size: var(--text-2xl);
+    border-radius: 8px;
+    transform: rotate(-5deg);
+    box-shadow: 2px 2px 10px rgba(196, 30, 36, 0.3);
+}
+
+/* ========== 《学》章节组件 ========== */
+
+/* 窗框 */
+.window-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.window-corner {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-color: rgba(42, 33, 24, 0.15);
+    border-style: solid;
+}
+
+.window-corner-tl {
+    top: 3%;
+    left: 3%;
+    border-width: 2px 0 0 2px;
+}
+
+.window-corner-tr {
+    top: 3%;
+    right: 3%;
+    border-width: 2px 2px 0 0;
+}
+
+.window-corner-bl {
+    bottom: 3%;
+    left: 3%;
+    border-width: 0 0 2px 2px;
+}
+
+.window-corner-br {
+    bottom: 3%;
+    right: 3%;
+    border-width: 0 2px 2px 0;
+}
+
+/* 书案 */
+.desk-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30%;
+    z-index: 5;
+}
+
+.desk-surface {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, #2A2118, #1A1512);
+    box-shadow: 
+        inset 0 2px 10px rgba(255, 255, 255, 0.05),
+        0 -5px 20px rgba(0, 0, 0, 0.3);
+    
+    /* 木纹 */
+    background-image: 
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 20px,
+            rgba(255, 255, 255, 0.02) 20px,
+            rgba(255, 255, 255, 0.02) 22px
+        );
+}
+
+/* 墨砚 */
+.ink-stone {
+    position: absolute;
+    top: 10%;
+    left: 8%;
+    width: 6%;
+    height: 5%;
+    background: #0A0505;
+    border-radius: 4px;
+    box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* 毛笔容器 */
+.brush-container {
+    position: absolute;
+    bottom: 30%;
+    right: 20%;
+    width: 14%;
+    height: 38%;
+    z-index: 9;
+    transform: rotate(30deg);
+    transform-origin: bottom center;
+}
+
+/* 笔杆 */
+.brush-handle {
+    width: 30%;
+    height: 70%;
+    background: linear-gradient(to right, #6B7B5F, #8B9B7F, #6B7B5F);
+    margin: 0 auto;
+    border-radius: 2px;
+    
+    /* 竹纹 */
+    background-image: 
+        repeating-linear-gradient(
+            to bottom,
+            transparent,
+            transparent 15px,
+            rgba(0, 0, 0, 0.1) 15px,
+            rgba(0, 0, 0, 0.1) 16px
+        );
+}
+
+/* 笔头 */
+.brush-tip {
+    width: 40%;
+    height: 8%;
+    background: linear-gradient(to bottom, #1A1512, #0A0505);
+    margin: 0 auto;
+    border-radius: 0 0 50% 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* 宣纸容器 */
+.paper-container {
+    position: absolute;
+    top: 18%;
+    left: 25%;
+    width: 50%;
+    height: 58%;
+    z-index: 6;
+    background: linear-gradient(to bottom, #F0EAD6, #E8E2CE);
+    box-shadow: 
+        0 0 20px rgba(0, 0, 0, 0.1),
+        inset 0 0 30px rgba(139, 115, 85, 0.1);
+    
+    /* 毛边效果 */
+    border: 1px solid rgba(139, 115, 85, 0.2);
+}
+
+/* 宣纸纹理 */
+.paper-texture {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 28px,
+            rgba(139, 115, 85, 0.03) 28px,
+            rgba(139, 115, 85, 0.03) 30px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 28px,
+            rgba(139, 115, 85, 0.03) 28px,
+            rgba(139, 115, 85, 0.03) 30px
+        );
+    pointer-events: none;
+}
+
+/* "人"字引导 */
+.paper-guide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    height: 60%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.character-stroke {
+    display: block;
+    width: 80%;
+    height: 45%;
+    border-bottom: 2px dashed rgba(61, 54, 46, 0.25);
+    margin-bottom: 10%;
+}
+
+/* Canvas */
+#mimic-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* 文案 */
+#chapter-xue .text-container {
+    position: absolute;
+    top: 10%;
+    right: 8%;
+    width: 15%;
+    z-index: 10;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+}
+
+#chapter-xue .text-line {
+    font-family: var(--font-brush);
+    font-size: var(--text-xl);
+    color: rgba(61, 54, 46, 0.5);
+    margin-bottom: var(--spacing-xl);
+    opacity: 0;
+}
+
+/* ========== 《诗》章节组件 ========== */
+
+/* 夜空 */
+.bg-night-sky {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(to bottom, #0A2E2A, #1A3E3A);
+    z-index: var(--z-bg);
+}
+
+/* 江面 */
+.bg-river {
+    position: absolute;
+    top: 40%;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(to bottom, #0D3B36, #1A4B46);
+    z-index: var(--z-bg);
+}
+
+/* 圆月 */
+.moon-container {
+    position: absolute;
+    top: 5%;
+    right: 25%;
+    width: 25%;
+    height: 25%;
+    z-index: calc(var(--z-content) + 1);
+}
+
+.moon-body {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 30% 30%, #E6F7FF, #C0D8E8 40%, #9AB8C8 70%, transparent 100%);
+    border-radius: 50%;
+    box-shadow: 
+        0 0 60px rgba(230, 247, 255, 0.4),
+        inset 0 0 20px rgba(0, 0, 0, 0.1);
+    animation: rotate-slow 100s linear infinite;
+}
+
+.moon-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(230, 247, 255, 0.15) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.moon-light-path {
+    position: absolute;
+    bottom: -150%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 150%;
+    background: linear-gradient(to bottom, rgba(230, 247, 255, 0.3), transparent);
+    pointer-events: none;
+}
+
+/* 星辰 */
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #E6F7FF;
+    border-radius: 50%;
+    animation: star-twinkle 3s ease-in-out infinite;
+}
+
+.star-1 {
+    top: 8%;
+    left: 15%;
+    animation-delay: 0s;
+}
+
+.star-2 {
+    top: 12%;
+    left: 45%;
+    animation-delay: 1s;
+}
+
+.star-3 {
+    top: 6%;
+    left: 75%;
+    animation-delay: 2s;
+}
+
+@keyframes star-twinkle {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.5);
+    }
+}
+
+/* 诗句 */
+.poem-container {
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    width: 80%;
+    height: 25%;
+    z-index: var(--z-content);
+}
+
+.poem-line {
+    position: absolute;
+    font-family: var(--font-brush);
+    font-size: var(--text-3xl);
+    color: rgba(230, 247, 255, 0.5);
+    cursor: pointer;
+    transition: all var(--duration-small) var(--ease-brush);
+    text-shadow: 0 0 10px rgba(230, 247, 255, 0.3);
+}
+
+.poem-line-1 {
+    top: 20%;
+    left: 10%;
+}
+
+.poem-line-2 {
+    top: 50%;
+    left: 60%;
+}
+
+.poem-line-3 {
+    top: 10%;
+    left: 70%;
+}
+
+.poem-line-4 {
+    top: 60%;
+    left: 20%;
+}
+
+/* 小舟 */
+.boat-container {
+    position: absolute;
+    bottom: 38%;
+    left: 30%;
+    width: 12%;
+    height: 18%;
+    z-index: calc(var(--z-content) + 2);
+}
+
+.boat-body {
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(to bottom, #2A2118, #1A1512);
+    border-radius: 50% 50% 0 0;
+    position: absolute;
+    bottom: 0;
+}
+
+.boat-figure {
+    width: 30%;
+    height: 60%;
+    background: rgba(26, 21, 18, 0.8);
+    position: absolute;
+    bottom: 40%;
+    left: 35%;
+    border-radius: 30% 30% 0 0;
+}
+
+/* ========== 《节》章节组件 ========== */
+
+/* 季节长卷容器 */
+.season-scroll-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 400vw;
+    height: 100%;
+    display: flex;
+    z-index: var(--z-content);
+}
+
+/* 季节区块 */
+.season-section {
+    width: 100vw;
+    height: 100%;
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* 春节 */
+.season-spring {
+    background: linear-gradient(135deg, #8B0000 0%, #CD5C5C 50%, #F08080 100%);
+}
+
+/* 端午 */
+.season-dragon-boat {
+    background: linear-gradient(135deg, #006400 0%, #32CD32 50%, #90EE90 100%);
+}
+
+/* 中秋 */
+.season-mid-autumn {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+}
+
+/* 元宵 */
+.season-lantern-festival {
+    background: linear-gradient(135deg, #FF8C00 0%, #FFD700 50%, #FFFF99 100%);
+}
+
+/* 灯火 */
+.season-lantern,
+.season-dragon-boat-light,
+.season-flower-lantern {
+    position: absolute;
+    width: 40px;
+    height: 60px;
+    background: radial-gradient(circle, #FFD700 0%, #FF6347 50%, transparent 100%);
+    border-radius: 50% 50% 0 0;
+    cursor: pointer;
+    transition: all var(--duration-medium) var(--ease-brush);
+    opacity: 0.3;
+}
+
+.season-lantern-1 {
+    top: 30%;
+    left: 20%;
+}
+
+.season-dragon-boat-light-1 {
+    top: 40%;
+    left: 60%;
+}
+
+.season-flower-lantern-1 {
+    top: 35%;
+    left: 80%;
+}
+
+.season-lantern:hover,
+.season-dragon-boat-light:hover,
+.season-flower-lantern:hover {
+    transform: scale(1.1);
+}
+
+.season-lantern[data-lit="true"],
+.season-dragon-boat-light[data-lit="true"],
+.season-flower-lantern[data-lit="true"] {
+    opacity: 1;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+}
+
+/* 灯火河流 */
+.river-of-lights {
+    position: absolute;
+    bottom: 10%;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 215, 0, 0.3) 50%, 
+        transparent 100%
+    );
+    z-index: calc(var(--z-content) + 1);
+    opacity: 0.3;
+    transition: all var(--duration-xlarge) var(--ease-mo);
+}
+
+.river-of-lights.lit {
+    opacity: 1;
+    height: 20px;
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.6);
+}
+
+/* ========== 《山河》章节组件 ========== */
+
+/* 全景容器 */
+.panorama-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-content);
+}
+
+/* 长城 */
+.panorama-great-wall {
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    width: 60%;
+    height: 30%;
+    background: linear-gradient(to bottom, #8B7355, #D4A843);
+    clip-path: polygon(0% 100%, 10% 80%, 20% 60%, 30% 70%, 40% 50%, 50% 55%, 60% 40%, 70% 45%, 80% 35%, 90% 40%, 100% 100%);
+}
+
+/* 故宫 */
+.panorama-forbidden-city {
+    position: absolute;
+    top: 40%;
+    left: 30%;
+    width: 40%;
+    height: 35%;
+    background: linear-gradient(to bottom, #C41E24, #8B0000);
+    clip-path: polygon(10% 100%, 10% 40%, 20% 20%, 30% 30%, 40% 10%, 50% 20%, 60% 10%, 70% 30%, 80% 20%, 90% 40%, 90% 100%);
+}
+
+/* 敦煌 */
+.panorama-dunhuang {
+    position: absolute;
+    top: 10%;
+    right: 5%;
+    width: 25%;
+    height: 40%;
+    background: linear-gradient(135deg, #FF8C00, #FFD700, #FFFF99);
+    border-radius: 50% 50% 0 0;
+}
+
+/* 黄河 */
+.panorama-yellow-river {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 20%;
+    background: linear-gradient(90deg, #D4A843, #8B7355, #D4A843);
+    clip-path: path('M0,100 C150,80 350,90 500,70 C650,50 800,60 1000,40 C1150,20 1300,30 1440,50 L1440,100 Z');
+}
+
+/* 【华夏】印章 */
+.seal-huaxia {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 200px;
+    background: var(--color-seal);
+    color: var(--color-paper);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-brush);
+    font-size: var(--text-5xl);
+    border-radius: 20px;
+    z-index: calc(var(--z-content) + 10);
+    will-change: transform, opacity;
+}
+
+/* 文化长河 */
+.cultural-river-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: calc(var(--z-content) + 5);
+    pointer-events: none;
+}
+
+.cultural-river {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 0;
+    height: 10px;
+    background: linear-gradient(90deg, var(--color-gold), var(--color-seal));
+    border-radius: 5px;
+    transition: width 3s var(--ease-mo);
+}
+
+.cultural-river.active {
+    width: 100%;
+}
+
+/* ========== 终章组件 ========== */
+
+/* "人"字容器 */
+.character-ren-container {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: var(--z-content);
+}
+
+.character-ren {
+    font-family: var(--font-brush);
+    font-size: 85vw;
+    color: rgba(26, 21, 18, 0.8);
+    text-shadow: 
+        2px 2px 5px rgba(0, 0, 0, 0.1),
+        0 0 20px rgba(26, 21, 18, 0.05);
+    will-change: transform;
+}
+
+/* 终章文案 */
+#finale-text {
+    position: absolute;
+    top: 68%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    text-align: center;
+    z-index: calc(var(--z-content) + 1);
+}
+
+#finale-text .text-line {
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    color: var(--color-ink);
+    margin-bottom: var(--spacing-lg);
+    opacity: 0;
+}
+
+/* 印章「终」 */
+.seal-end {
+    position: absolute;
+    bottom: 8%;
+    right: 8%;
+    width: 80px;
+    height: 80px;
+    background: var(--color-seal);
+    color: var(--color-paper);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-brush);
+    font-size: var(--text-3xl);
+    border-radius: 10px;
+    z-index: calc(var(--z-content) + 2);
+}
+
+/* ========== 响应式调整 ========== */
+@media (max-width: 768px) {
+    .scroll-body .title {
+        font-size: var(--text-4xl);
+    }
+    
+    .scroll-body .subtitle {
+        font-size: var(--text-base);
+    }
+    
+    .seal {
+        width: 50px;
+        height: 50px;
+        font-size: var(--text-xl);
+    }
+    
+    .brush-container {
+        width: 12%;
+        height: 32%;
+        right: 15%;
+    }
+    
+    .poem-line {
+        font-size: var(--text-2xl);
+    }
+    
+    .character-ren {
+        font-size: 70vw;
+    }
+    
+    #finale-text .text-line {
+        font-size: var(--text-xl);
+    }
+}
+
+@media (max-width: 480px) {
+    .scroll-body .title {
+        font-size: var(--text-3xl);
+    }
+    
+    .scroll-body .subtitle {
+        font-size: var(--text-sm);
+    }
+    
+    .brush-container {
+        display: none; /* 移动端隐藏毛笔 */
+    }
+    
+    .poem-line {
+        font-size: var(--text-xl);
+    }
+    
+    .character-ren {
+        font-size: 60vw;
+    }
+}
+
+/* ========== 打印样式 ========== */
+@media print {
+    .button-container,
+    .seal-container,
+    .navigation-dots,
+    .progress-bar,
+    .ink-transition-overlay {
+        display: none !important;
+    }
+}

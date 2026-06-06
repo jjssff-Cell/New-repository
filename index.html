@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="《人生如卷》- 中国人的一生，本就是一卷传统文化">
+    <meta name="theme-color" content="#F8F4EB">
+    <title>人生如卷</title>
+    
+    <!-- 字体预加载 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700;900&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    
+    <!-- CSS文件 -->
+    <link rel="stylesheet" href="src/styles/variables.css">
+    <link rel="stylesheet" href="src/styles/global.css">
+    <link rel="stylesheet" href="src/styles/animation-core.css">
+    <link rel="stylesheet" href="src/styles/components.css">
+</head>
+<body data-chapter="cover" data-current-chapter="cover">
+    
+    <!-- SVG Sprites（图标系统） -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+        <symbol id="icon-home" viewBox="0 0 24 24">
+            <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+        </symbol>
+    </svg>
+    
+    <!-- 主内容区 -->
+    <main id="main-content" role="main">
+        
+        <!-- ==================== 封面章节 ==================== -->
+        <section id="chapter-cover" class="chapter" data-chapter="cover">
+            <!-- 背景层：宣纸纹理 -->
+            <div class="bg-paper"></div>
+            
+            <!-- 云海层（视差） -->
+            <div class="cloud-layer parallax-layer" data-speed="0.2">
+                <div class="cloud cloud-1"></div>
+                <div class="cloud cloud-2"></div>
+                <div class="cloud cloud-3"></div>
+            </div>
+            
+            <!-- 远山层（视差） -->
+            <div class="mountain-layer parallax-layer" data-speed="0.5">
+                <div class="mountain mountain-1"></div>
+                <div class="mountain mountain-2"></div>
+            </div>
+            
+            <!-- 飞鸟层 -->
+            <div class="bird-layer">
+                <div class="bird bird-1"></div>
+                <div class="bird bird-2"></div>
+                <div class="bird bird-3"></div>
+            </div>
+            
+            <!-- 卷轴层（视觉中心） -->
+            <div class="scroll-container">
+                <div class="scroll-upper-rod"></div>
+                <div class="scroll-body">
+                    <h1 class="title ink-bloom">人生如卷</h1>
+                    <p class="subtitle">中国人的一生，本就是一卷传统文化</p>
+                </div>
+                <div class="scroll-lower-rod"></div>
+            </div>
+            
+            <!-- 按钮层 -->
+            <div class="button-container">
+                <button class="ink-button" id="start-button" aria-label="展开画卷">
+                    展开画卷
+                </button>
+            </div>
+            
+            <!-- 印章层 -->
+            <div class="seal-container">
+                <div class="seal">卷</div>
+            </div>
+        </section>
+        
+        <!-- ==================== 《学》章节 ==================== -->
+        <section id="chapter-xue" class="chapter" data-chapter="xue" style="display:none;">
+            <!-- 背景层：书房场景 -->
+            <div class="bg-paper"></div>
+            <div class="bg-bamboo parallax-layer" data-speed="0.3"></div>
+            
+            <!-- 窗框层（框景构图） -->
+            <div class="window-frame">
+                <div class="window-corner window-corner-tl"></div>
+                <div class="window-corner window-corner-tr"></div>
+                <div class="window-corner window-corner-bl"></div>
+                <div class="window-corner window-corner-br"></div>
+            </div>
+            
+            <!-- 书案层（前景） -->
+            <div class="desk-container">
+                <div class="desk-surface"></div>
+                <div class="ink-stone"></div>
+                <div class="brush-rest"></div>
+            </div>
+            
+            <!-- 毛笔层（前景） -->
+            <div class="brush-container">
+                <div class="brush-handle"></div>
+                <div class="brush-tip"></div>
+            </div>
+            
+            <!-- 宣纸层（中景） -->
+            <div class="paper-container">
+                <div class="paper-texture"></div>
+                <div class="paper-guide">
+                    <span class="character-stroke stroke-1"></span>
+                    <span class="character-stroke stroke-2"></span>
+                </div>
+                <canvas id="mimic-canvas"></canvas>
+            </div>
+            
+            <!-- 文案层 -->
+            <div class="text-container">
+                <p class="text-line text-line-1 fade-up">初学写字时</p>
+                <p class="text-line text-line-2 fade-up">我们学会了</p>
+                <p class="text-line text-line-3 fade-up">做人</p>
+            </div>
+            
+            <!-- 文化印记层 -->
+            <div class="imprint imprint-character ink-bloom" id="imprint-xue" style="display:none;" aria-hidden="true">
+                【字】
+            </div>
+        </section>
+        
+        <!-- ==================== 《诗》章节 ==================== -->
+        <section id="chapter-shi" class="chapter" data-chapter="shi" style="display:none;">
+            <!-- 背景层：月夜江景 -->
+            <div class="bg-night-sky"></div>
+            <div class="bg-river parallax-layer" data-speed="0.1"></div>
+            
+            <!-- 圆月层 -->
+            <div class="moon-container">
+                <div class="moon-body"></div>
+                <div class="moon-glow"></div>
+                <div class="moon-light-path"></div>
+            </div>
+            
+            <!-- 星辰层 -->
+            <div class="star-layer">
+                <div class="star star-1"></div>
+                <div class="star star-2"></div>
+                <div class="star star-3"></div>
+            </div>
+            
+            <!-- 诗句漂浮层 -->
+            <div class="poem-container">
+                <div class="poem-line poem-line-1 float-up" data-poem="春风" data-collected="false">春风</div>
+                <div class="poem-line poem-line-2 float-up" data-poem="明月" data-collected="false">明月</div>
+                <div class="poem-line poem-line-3 float-up" data-poem="故乡" data-collected="false">故乡</div>
+                <div class="poem-line poem-line-4 float-up" data-poem="山河" data-collected="false">山河</div>
+            </div>
+            
+            <!-- 萤火虫层 -->
+            <div class="firefly-layer">
+                <div class="firefly firefly-1"></div>
+                <div class="firefly firefly-2"></div>
+                <div class="firefly firefly-3"></div>
+            </div>
+            
+            <!-- 小舟层 -->
+            <div class="boat-container">
+                <div class="boat-body"></div>
+                <div class="boat-figure"></div>
+            </div>
+            
+            <!-- 文化印记层 -->
+            <div class="imprint imprint-poem ink-bloom" id="imprint-shi" style="display:none;" aria-hidden="true">
+                【诗】
+            </div>
+        </section>
+        
+        <!-- ==================== 《节》章节 ==================== -->
+        <section id="chapter-jie" class="chapter" data-chapter="jie" style="display:none;">
+            <!-- 背景层：四季长卷（横向） -->
+            <div class="season-scroll-container" id="season-scroll">
+                
+                <!-- 春节（左下） -->
+                <div class="season-section season-spring">
+                    <div class="season-lantern season-lantern-1" data-lit="false"></div>
+                    <div class="season-river-segment"></div>
+                </div>
+                
+                <!-- 端午（左上） -->
+                <div class="season-section season-dragon-boat">
+                    <div class="season-dragon-boat-light season-dragon-boat-light-1" data-lit="false"></div>
+                    <div class="season-river-segment"></div>
+                </div>
+                
+                <!-- 中秋（右下） -->
+                <div class="season-section season-mid-autumn">
+                    <div class="season-moon season-moon-1"></div>
+                    <div class="season-river-segment"></div>
+                </div>
+                
+                <!-- 元宵（右上） -->
+                <div class="season-section season-lantern-festival">
+                    <div class="season-flower-lantern season-flower-lantern-1" data-lit="false"></div>
+                    <div class="season-river-segment"></div>
+                </div>
+                
+                <!-- 灯火河流（贯穿） -->
+                <div class="river-of-lights"></div>
+            </div>
+            
+            <!-- 文化印记层 -->
+            <div class="imprint imprint-festival ink-bloom" id="imprint-jie" style="display:none;" aria-hidden="true">
+                【节】
+            </div>
+        </section>
+        
+        <!-- ==================== 《山河》章节 ==================== -->
+        <section id="chapter-shanhe" class="chapter" data-chapter="shanhe" style="display:none;">
+            <!-- 背景层：史诗全景 -->
+            <div class="bg-paper"></div>
+            
+            <!-- 全景层 -->
+            <div class="panorama-container">
+                <div class="panorama-great-wall"></div>
+                <div class="panorama-forbidden-city"></div>
+                <div class="panorama-dunhuang"></div>
+                <div class="panorama-yellow-river"></div>
+            </div>
+            
+            <!-- 文化印记飞入层 -->
+            <div class="imprint-fly-in-container" id="imprints-shanhe">
+                <div class="imprint imprint-home" data-target="home"></div>
+                <div class="imprint imprint-character" data-target="character"></div>
+                <div class="imprint imprint-poem" data-target="poem"></div>
+                <div class="imprint imprint-ritual" data-target="ritual"></div>
+                <div class="imprint imprint-art" data-target="art"></div>
+                <div class="imprint imprint-craft" data-target="craft"></div>
+            </div>
+            
+            <!-- 【华夏】印章层 -->
+            <div class="seal-huaxia ink-bloom" id="seal-huaxia" style="display:none;" aria-hidden="true">
+                华夏
+            </div>
+            
+            <!-- 文化长河层 -->
+            <div class="cultural-river-container" id="cultural-river" style="display:none;">
+                <div class="cultural-river"></div>
+            </div>
+        </section>
+        
+        <!-- ==================== 终章 ==================== -->
+        <section id="chapter-finale" class="chapter" data-chapter="finale" style="display:none;">
+            <!-- 背景层：极致留白 -->
+            <div class="bg-paper"></div>
+            
+            <!-- 文化印记飞入层 -->
+            <div class="imprint-fly-in-container" id="imprints-finale">
+                <div class="imprint imprint-home" data-target="home"></div>
+                <div class="imprint imprint-character" data-target="character"></div>
+                <div class="imprint imprint-poem" data-target="poem"></div>
+                <div class="imprint imprint-ritual" data-target="ritual"></div>
+                <div class="imprint imprint-art" data-target="art"></div>
+                <div class="imprint imprint-craft" data-target="craft"></div>
+                <div class="imprint imprint-festival" data-target="festival"></div>
+            </div>
+            
+            <!-- "人"字层 -->
+            <div class="character-ren-container" id="character-ren" style="display:none;">
+                <div class="character-ren pulse">人</div>
+            </div>
+            
+            <!-- 文案层 -->
+            <div class="text-container" id="finale-text" style="display:none;">
+                <p class="text-line text-line-1 fade-up">原来</p>
+                <p class="text-line text-line-2 fade-up">我们走过的不是文化</p>
+                <p class="text-line text-line-3 fade-up">（停顿）</p>
+                <p class="text-line text-line-4 fade-up">而是文化塑造了我们</p>
+                <p class="text-line text-line-5 fade-up">中国人的一生</p>
+                <p class="text-line text-line-6 fade-up">本就是一卷传统文化</p>
+            </div>
+            
+            <!-- 印章「终」层 -->
+            <div class="seal-end ink-bloom" id="seal-end" style="display:none;" aria-hidden="true">
+                终
+            </div>
+        </section>
+    </main>
+    
+    <!-- 墨晕遮罩层（章节过渡） -->
+    <div class="ink-transition-overlay" id="ink-transition" aria-hidden="true"></div>
+    
+    <!-- 进度条 -->
+    <div class="progress-bar" id="progress-bar">
+        <div class="progress-fill"></div>
+    </div>
+    
+    <!-- 导航点 -->
+    <div class="navigation-dots" id="navigation-dots">
+        <button class="nav-dot active" data-chapter="cover" aria-label="封面"></button>
+        <button class="nav-dot" data-chapter="xue" aria-label="学"></button>
+        <button class="nav-dot" data-chapter="shi" aria-label="诗"></button>
+        <button class="nav-dot" data-chapter="jie" aria-label="节"></button>
+        <button class="nav-dot" data-chapter="shanhe" aria-label="山河"></button>
+        <button class="nav-dot" data-chapter="finale" aria-label="终章"></button>
+    </div>
+    
+    <!-- 脚本加载 -->
+    <script src="src/scripts/core/dom.js"></script>
+    <script src="src/scripts/core/animation.js"></script>
+    <script src="src/scripts/core/event.js"></script>
+    <script src="src/scripts/components/ink-transition.js"></script>
+    <script src="src/scripts/components/imprint.js"></script>
+    <script src="src/scripts/animations/ink-bloom.js"></script>
+    <script src="src/scripts/chapters/cover.js"></script>
+    <script src="src/scripts/chapters/xue.js"></script>
+    <script src="src/scripts/chapters/shi.js"></script>
+    <script src="src/scripts/chapters/jie.js"></script>
+    <script src="src/scripts/chapters/shanhe.js"></script>
+    <script src="src/scripts/chapters/finale.js"></script>
+    <script src="src/scripts/app.js"></script>
+</body>
+</html>

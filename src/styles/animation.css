@@ -1,0 +1,78 @@
+/* ============================================
+   动画基础样式 & 可复用动画类
+   为后续扩展预留
+   ============================================ */
+
+/* ---- 持续氛围动画 ---- */
+/* 远山微呼吸 */
+.layer-far{
+  animation:farBreath 12s ease-in-out infinite;
+}
+@keyframes farBreath{
+  0%,100%{opacity:.5;transform:scale(1)}
+  50%{opacity:.55;transform:scale(1.02)}
+}
+
+/* 中景轻飘 */
+.layer-mid{
+  animation:midFloat 10s ease-in-out infinite;
+}
+@keyframes midFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+
+/* ---- 延迟工具类 ---- */
+.delay-100{animation-delay:.1s !important}
+.delay-200{animation-delay:.2s !important}
+.delay-300{animation-delay:.3s !important}
+.delay-500{animation-delay:.5s !important}
+.delay-800{animation-delay:.8s !important}
+
+/* ---- GSAP 辅助类 ---- */
+.gsap-hidden{visibility:hidden;opacity:0}
+.gsap-ready{visibility:visible;opacity:1}
+
+/* ---- 可复用动画（供 JS 触发） ---- */
+
+/* 横向卷轴展开 */
+@keyframes scrollReveal{
+  from{clip-path:inset(0 100% 0 0)}
+  to{clip-path:inset(0 0 0 0)}
+}
+.scroll-reveal{animation:scrollReveal 1.2s var(--ease-ink) forwards}
+
+/* 水墨晕染 */
+@keyframes inkSpread{
+  from{clip-path:circle(0% at 50% 50%);opacity:0}
+  to{clip-path:circle(80% at 50% 50%);opacity:.7}
+}
+.ink-spread{animation:inkSpread 2s var(--ease-ink) forwards}
+
+/* 印章盖印 */
+@keyframes sealAnim{
+  0%{transform:scale(2.5) rotate(-15deg);opacity:0}
+  60%{transform:scale(.92) rotate(-4deg);opacity:1}
+  100%{transform:scale(1) rotate(-5deg);opacity:1}
+}
+.seal-animate{animation:sealAnim .8s cubic-bezier(.175,.885,.32,1.275) forwards}
+
+/* 留白呼吸 */
+@keyframes whiteBreathe{
+  0%,100%{opacity:.15}
+  50%{opacity:.3}
+}
+
+/* 飞入 */
+@keyframes flyIn{
+  from{opacity:0;transform:translateX(40px) scale(.8)}
+  to{opacity:1;transform:translateX(0) scale(1)}
+}
+.fly-in{animation:flyIn .7s var(--ease-ink) forwards}
+
+/* 渐显模糊 */
+@keyframes blurReveal{
+  from{opacity:0;filter:blur(10px);transform:scale(1.1)}
+  to{opacity:1;filter:blur(0);transform:scale(1)}
+}
+.blur-reveal{animation:blurReveal 1s var(--ease-ink) forwards}

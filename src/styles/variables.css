@@ -1,0 +1,136 @@
+/* ============================================
+   CSS变量系统 - 《人生如卷》色彩与动效规范
+   version: v1.0 (最终版)
+   ============================================ */
+
+/* 全局变量（所有章节共用） */
+:root {
+    /* ========== 主色（60%） ========== */
+    --color-paper: #F8F4EB;           /* 宣纸白 */
+    --color-ink: #1A1512;             /* 墨色 */
+    
+    /* ========== 辅色（30%，按章节切换） ========== */
+    --color-theme: var(--color-ink);   /* 默认墨色，章节JS会覆盖 */
+    
+    /* ========== 点缀色（10%） ========== */
+    --color-seal: #C41E24;            /* 朱红（印章） */
+    --color-bamboo: #5A8A6E;         /* 竹绿（学章节） */
+    --color-moon: #0A2E2A;           /* 夜蓝（诗章节） */
+    --color-earth: #8B7355;           /* 土黄（节章节） */
+    --color-gold: #D4A843;           /* 金黄（山河章节） */
+    
+    /* ========== 语义化颜色 ========== */
+    --color-text: var(--color-ink);
+    --color-text-light: rgba(26, 21, 18, 0.6);
+    --color-background: var(--color-paper);
+    --color-primary: var(--color-theme);
+    --color-secondary: var(--color-seal);
+    --color-accent: var(--color-gold);
+    
+    /* ========== 字体 ========== */
+    --font-serif: 'Noto Serif SC', 'Source Han Serif SC', serif;
+    --font-brush: 'Ma Shan Zheng', cursive;
+    --font-display: 'ZCOOL XiaoWei', var(--font-serif);
+    
+    /* ========== 缓动函数 ========== */
+    --ease-ink: cubic-bezier(0.25, 0.1, 0.25, 1);        /* 优雅 */
+    --ease-brush: cubic-bezier(0.68, -0.55, 0.265, 1.55); /* 弹性 */
+    --ease-flow: cubic-bezier(0.4, 0, 0.2, 1);            /* 流动 */
+    --ease-unfold: cubic-bezier(0.0, 0, 0.2, 1);          /* 展开 */
+    --ease-mo: cubic-bezier(0.68, -0.6, 0.32, 1.6);       /* 毛笔顿挫 */
+    
+    /* ========== 动画时长 ========== */
+    --duration-micro: 200ms;
+    --duration-small: 400ms;
+    --duration-medium: 600ms;
+    --duration-large: 800ms;
+    --duration-xlarge: 3000ms;
+    
+    /* ========== 间距 ========== */
+    --spacing-xs: 0.25rem;   /* 4px */
+    --spacing-sm: 0.5rem;    /* 8px */
+    --spacing-md: 1rem;       /* 16px */
+    --spacing-lg: 2rem;      /* 32px */
+    --spacing-xl: 4rem;      /* 64px */
+    --spacing-2xl: 8rem;     /* 128px */
+    
+    /* ========== 字体大小 ========== */
+    --text-xs: 0.75rem;      /* 12px */
+    --text-sm: 0.875rem;     /* 14px */
+    --text-base: 1rem;       /* 16px */
+    --text-lg: 1.25rem;      /* 20px */
+    --text-xl: 1.5rem;      /* 24px */
+    --text-2xl: 2rem;       /* 32px */
+    --text-3xl: 3rem;       /* 48px */
+    --text-4xl: 4rem;       /* 64px */
+    --text-5xl: 6rem;       /* 96px */
+    
+    /* ========== z-index层级 ========== */
+    --z-bg: 1;
+    --z-content: 10;
+    --z-interaction: 20;
+    --z-ui: 30;
+    --z-transition: 100;
+    --z-modal: 200;
+}
+
+/* ========== 按章节切换辅色 ========== */
+
+/* 封面章节 */
+[data-chapter="cover"] {
+    --color-theme: var(--color-ink);
+}
+
+/* 《学》章节 - 竹绿 */
+[data-chapter="xue"] {
+    --color-theme: var(--color-bamboo);
+}
+
+/* 《诗》章节 - 夜蓝 */
+[data-chapter="shi"] {
+    --color-theme: var(--color-moon);
+}
+
+/* 《节》章节 - 土黄 */
+[data-chapter="jie"] {
+    --color-theme: var(--color-earth);
+}
+
+/* 《山河》章节 - 金黄 */
+[data-chapter="shanhe"] {
+    --color-theme: var(--color-gold);
+}
+
+/* 终章 - 墨色 */
+[data-chapter="finale"] {
+    --color-theme: var(--color-ink);
+}
+
+/* ========== 无障碍：减少运动 ========== */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-micro: 1ms;
+        --duration-small: 1ms;
+        --duration-medium: 1ms;
+        --duration-large: 1ms;
+        --duration-xlarge: 1ms;
+    }
+    
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ========== 高对比度模式 ========== */
+@media (prefers-contrast: high) {
+    :root {
+        --color-paper: #FFFFF;
+        --color-ink: #000000;
+        --color-text-light: rgba(0, 0, 0, 0.8);
+    }
+}

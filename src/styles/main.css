@@ -1,0 +1,399 @@
+/* ============================================
+   人生如卷 - 主样式表
+   ============================================ */
+
+/* ---------- 设计令牌 ---------- */
+:root {
+  /* 传统色系 */
+  --ink:      #0a0e14;
+  --paper:    #F8F4EB;
+  --gold:     #C9A962;
+  --jade:     #5A8A6E;
+  --azure:    #6B8A9F;
+  --vermilion:#C45C4A;
+  --mist:     rgba(248,244,235,.35);
+  --deep:     #1a2a3a;
+
+  /* 字体 */
+  --font-song: 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  --font-kai:  'ZCOOL XiaoWei', 'STKaiti', 'KaiTi', serif;
+  --font-ma:   'Ma Shan Zheng', cursive;
+
+  /* 间距 */
+  --u: 8px;
+
+  /* 动画 */
+  --ease-out: cubic-bezier(.22,1,.36,1);
+  --ease-ink: cubic-bezier(.19,1,.22,1);
+}
+
+/* ---------- 重置 ---------- */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:var(--font-song);
+  background:var(--ink);
+  color:var(--paper);
+  overflow:hidden;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* ---------- 加载屏 ---------- */
+.loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .8s var(--ease-out), visibility .8s;
+}
+.loader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-brush{
+  width:3px;height:60px;
+  background:linear-gradient(180deg,transparent,var(--gold));
+  animation:brushDown 1.2s ease-in-out infinite;
+}
+@keyframes brushDown{
+  0%,100%{transform:translateY(-20px);opacity:.3}
+  50%{transform:translateY(20px);opacity:1}
+}
+.loader-text{
+  margin-top:20px;font-size:.75rem;
+  letter-spacing:.4em;color:var(--mist);
+}
+
+/* ---------- 长卷容器 ---------- */
+.longscroll{
+  position:fixed;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  /* Lenis 会接管平滑滚动 */
+}
+.longscroll::-webkit-scrollbar{display:none}
+
+/* ---------- 章节 ---------- */
+.chapter{
+  position:relative;
+  width:100vw;height:100vh;height:100dvh;
+  overflow:hidden;
+  /* 每个章节独占一屏，但长卷是连续的 */
+  flex-shrink:0;
+}
+
+/* ---------- 三层空间 ---------- */
+.layer{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  will-change:transform;
+  pointer-events:none;
+}
+.layer-far{ z-index:1 }
+.layer-mid{ z-index:2 }
+.layer-near{z-index:3}
+
+/* ---------- 山水装饰（CSS 绘制） ---------- */
+.mountain{
+  position:absolute;bottom:0;left:-10%;width:120%;height:65%;
+  pointer-events:none;
+}
+
+/* 远山通用 */
+.mountain-far{
+  background:
+    /* 第一层远山 */
+    radial-gradient(ellipse 60% 40% at 20% 100%, rgba(58,90,78,.45) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 55% 100%, rgba(45,74,58,.55) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 35% at 85% 100%, rgba(58,90,78,.4) 0%, transparent 70%);
+  filter:blur(3px);opacity:.5;
+}
+
+/* 中景山 */
+.mountain-mid{
+  bottom:0;left:-15%;width:130%;height:55%;
+  background:
+    radial-gradient(ellipse 55% 45% at 35% 100%, rgba(90,138,110,.6) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 75% 100%, rgba(107,138,159,.5) 0%, transparent 55%);
+  filter:blur(1px);opacity:.65;
+}
+
+/* 各章配色微调 */
+.ch1-far{filter:blur(4px) hue-rotate(-10deg);opacity:.55}
+.ch2-far{filter:blur(3px) hue-rotate(20deg);opacity:.45}
+.ch3-far{filter:blur(5px) hue-rotate(350deg);opacity:.35}
+.ch4-far{filter:blur(6px) saturate(.5);opacity:.3}
+.ch5-far{filter:blur(8px) saturate(.3);opacity:.2}
+
+/* ---------- 雾气 ---------- */
+.mist{
+  position:absolute;width:200%;height:30%;
+  left:-50%;pointer-events:none;
+  background:linear-gradient(90deg,
+    transparent 0%,var(--mist) 20%,transparent 40%,
+    var(--mist) 60%,transparent 80%,var(--mist) 95%,transparent 100%);
+  opacity:.4;
+  filter:blur(20px);
+}
+.mist-1{bottom:35%;animation:mistDrift 30s linear infinite}
+.mist-2{bottom:40%;animation:mistDrift 25s linear infinite reverse}
+.mist-3{bottom:30%;animation:mistDrift 35s linear infinite}
+.mist-4{bottom:45%;animation:mistDrift 28s linear infinite reverse}
+.mist-5{bottom:50%;animation:mistDrift 40s linear infinite}
+.mist-end{bottom:55%;animation:mistDrift 45s linear infinite;opacity:.25}
+
+@keyframes mistDrift{
+  0%{transform:translateX(-50%)}
+  100%{transform:translateX(0%)}
+}
+
+/* ---------- 水面 ---------- */
+.water{
+  position:absolute;bottom:0;left:0;width:100%;height:18%;
+  background:linear-gradient(180deg,transparent 0%,rgba(90,138,110,.15) 50%,rgba(90,138,110,.08) 100%);
+}
+
+/* ---------- 树 ---------- */
+.tree-group{
+  position:absolute;bottom:8%;left:0;width:100%;height:40%;
+}
+.tree{
+  position:absolute;bottom:0;
+  width:0;height:0;
+  border-left:solid 2px rgba(90,138,110,.4);
+}
+.tree-1{left:15%;height:35%;border-top:12px solid transparent;transform:rotate(-5deg)}
+.tree-2{left:75%;height:28%;border-top:10px solid transparent;transform:rotate(3deg)}
+
+/* ---------- 小舟 ---------- */
+.boat-group{
+  position:absolute;bottom:12%;left:0;width:100%;height:20%;
+}
+.boat{
+  position:absolute;left:60%;bottom:30%;
+  width:60px;height:8px;
+  border-bottom:2px solid rgba(248,244,235,.3);
+  border-radius:0 0 50% 50%;
+}
+.boat::before{
+  content:'';position:absolute;bottom:100%;left:50%;
+  width:1px;height:20px;
+  background:rgba(248,244,235,.2);
+  transform:translateX(-50%);
+}
+
+/* ---------- 桥 ---------- */
+.bridge{
+  position:absolute;bottom:20%;left:10%;width:80%;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(248,244,235,.15) 20%,rgba(248,244,235,.15) 80%,transparent);
+  transform:rotate(-3deg);
+}
+
+/* ---------- 飞鸟 ---------- */
+.bird-group{
+  position:absolute;top:25%;left:0;width:100%;height:20%;
+}
+.bird{
+  position:absolute;
+  width:20px;height:6px;
+  border-top:1.5px solid rgba(248,244,235,.35);
+  border-radius:50% 50% 0 0;
+}
+.bird::after{
+  content:'';position:absolute;
+  width:12px;height:5px;
+  border-top:1.5px solid rgba(248,244,235,.25);
+  border-radius:50% 50% 0 0;
+  left:-8px;top:-1px;
+}
+.bird-1{left:20%;top:30%;animation:birdFly 6s ease-in-out infinite}
+.bird-2{left:40%;top:20%;animation:birdFly 7s ease-in-out infinite .5s}
+.bird-3{left:55%;top:40%;animation:birdFly 5s ease-in-out infinite 1s}
+
+@keyframes birdFly{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(15px,-8px)}
+  50%{transform:translate(5px,3px)}
+  75%{transform:translate(-10px,-5px)}
+}
+
+/* ---------- 章节内容区 ---------- */
+.chapter-content{
+  position:absolute;inset:0;z-index:10;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 calc(var(--u)*3);
+  pointer-events:none;
+}
+.content-pin{
+  text-align:center;
+  max-width:85vw;
+}
+
+/* ---------- 章节标签 ---------- */
+.chapter-label{
+  display:inline-block;
+  font-family:var(--font-ma);font-size:clamp(1rem,4vw,1.4rem);
+  color:var(--gold);opacity:.6;
+  letter-spacing:.3em;
+  margin-bottom:calc(var(--u)*2);
+}
+
+/* ---------- 章节标题 ---------- */
+.chapter-title{
+  font-family:var(--font-kai);
+  font-size:clamp(2rem,11vw,3.8rem);
+  font-weight:700;
+  letter-spacing:.25em;
+  color:var(--paper);
+  text-shadow:0 4px 30px rgba(0,0,0,.5);
+  margin-bottom:calc(var(--u)*4);
+}
+
+/* ---------- 主标题（序章） ---------- */
+.ink-title{
+  display:flex;justify-content:center;gap:clamp(8px,3vw,20px);
+  margin-bottom:calc(var(--u)*3);
+}
+.title-char{
+  font-family:var(--font-ma);
+  font-size:clamp(3rem,16vw,6rem);
+  font-weight:400;
+  color:var(--paper);
+  text-shadow:0 6px 40px rgba(0,0,0,.6);
+  opacity:0;
+  animation:charReveal .8s var(--ease-ink) forwards;
+  animation-delay:calc(var(--i)*.2s + .5s);
+}
+@keyframes charReveal{
+  from{opacity:0;transform:translateY(30px) scale(.8);filter:blur(4px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+
+.ink-subtitle{
+  font-family:var(--font-kai);
+  font-size:clamp(.85rem,3.5vw,1.1rem);
+  letter-spacing:.5em;
+  color:var(--gold);
+  opacity:0;
+}
+
+/* ---------- 诗句组 ---------- */
+.poem-group{margin-top:calc(var(--u)*2)}
+.poem{
+  font-family:var(--font-song);
+  font-size:clamp(1.1rem,5vw,1.6rem);
+  font-weight:300;
+  letter-spacing:.15em;
+  line-height:2.2;
+  color:var(--paper);
+  text-shadow:0 2px 15px rgba(0,0,0,.3);
+  opacity:0;
+}
+
+/* ---------- 印章 ---------- */
+.seal{
+  width:clamp(72px,18vw,110px);
+  height:clamp(72px,18vw,110px);
+  margin:0 auto calc(var(--u)*4);
+  background:var(--vermilion);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-ma);
+  font-size:clamp(2rem,8vw,3rem);
+  color:var(--paper);
+  box-shadow:0 4px 25px rgba(196,92,74,.35);
+  opacity:0;transform:scale(2) rotate(-15deg);
+}
+
+/* ---------- 终章文字 ---------- */
+.end-verse{
+  font-family:var(--font-kai);
+  font-size:clamp(1.2rem,5.5vw,2rem);
+  letter-spacing:.35em;
+  line-height:2.4;
+  color:var(--paper);
+  opacity:0;
+}
+.end-line{
+  width:40px;height:1px;
+  background:var(--gold);
+  margin:calc(var(--u)*3) auto 0;
+  opacity:0;
+}
+
+/* ---------- 进度条 ---------- */
+.progress-track{
+  position:fixed;right:3px;top:0;height:100vh;width:3px;z-index:100;
+  background:rgba(248,244,235,.06);
+  border-radius:2px;
+}
+.progress-fill{
+  width:100%;height:0%;border-radius:2px;
+  background:linear-gradient(180deg,var(--gold),var(--vermilion));
+  transition:height .15s;
+}
+
+/* ---------- 滑动引导 ---------- */
+.swipe-guide{
+  position:fixed;bottom:env(safe-area-inset-bottom, 30px);bottom:calc(env(safe-area-inset-bottom, 30px) + 30px);
+  left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  z-index:100;transition:opacity .5s, visibility .5s;
+}
+.swipe-guide.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.guide-text{
+  font-size:.7rem;letter-spacing:.3em;
+  color:rgba(248,244,235,.45);
+}
+.guide-arrow{
+  width:16px;height:16px;
+  border-right:1.5px solid rgba(248,244,235,.4);
+  border-bottom:1.5px solid rgba(248,244,235,.4);
+  transform:rotate(135deg);
+  animation:arrowBounce 1.5s ease-in-out infinite;
+}
+@keyframes arrowBounce{
+  0%,100%{transform:rotate(135deg) translateY(0)}
+  50%{transform:rotate(135deg) translateY(6px)}
+}
+
+/* ---------- 章节导航 ---------- */
+.chapter-nav{
+  position:fixed;left:12px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:14px;z-index:100;
+}
+.nav-dot{
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(248,244,235,.2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .4s var(--ease-out);
+  opacity:.4;
+}
+.nav-dot span{
+  font-size:.55rem;font-family:var(--font-ma);
+  color:var(--paper);opacity:0;transition:opacity .3s;
+}
+.nav-dot.active{
+  border-color:var(--gold);opacity:1;
+  box-shadow:0 0 12px rgba(201,169,98,.3);
+}
+.nav-dot.active span{opacity:1}
+
+/* ---------- Safe Area ---------- */
+@supports(padding:max(0px)){
+  .chapter-nav{left:calc(env(safe-area-inset-left,0px) + 12px)}
+  .progress-track{right:calc(env(safe-area-inset-right,0px) + 3px)}
+}
+
+/* ---------- 横屏提示 ---------- */
+@media(orientation:landscape) and (max-height:500px){
+  .swipe-guide::after{
+    content:'请旋转至竖屏体验';
+    position:absolute;top:-28px;left:50%;
+    transform:translateX(-50%);white-space:nowrap;
+    font-size:.65rem;color:rgba(248,244,235,.4);
+  }
+}
+
+/* ---------- 大屏微调 ---------- */
+@media(min-width:768px){
+  :root{--u:10px}
+}

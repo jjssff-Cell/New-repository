@@ -1,0 +1,85 @@
+/**
+ * 《人生如卷》章节过渡动画 - 墨晕遮罩
+ * 版本：v1.0
+ * 日期：2026-06-06
+ * 
+ * 使用方式：
+ * 1. 在 <body> 末尾添加 <div class="ink-transition-overlay"></div>
+ * 2. 调用 transitionToChapter(fromChapterId, toChapterId) 触发过渡
+ */
+
+/* ============================================
+   墨晕遮罩层（固定定位，覆盖全屏）
+   ============================================ */
+
+.ink-transition-overlay {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vmax;  /* 确保覆盖对角线 */
+  height: 100vmax;
+  background: var(--color-ink-jiao, #1A1512); /* 墨色 */
+  border-radius: 50%; /* 圆形扩散 */
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 9999;
+  pointer-events: none; /* 不阻挡交互 */
+  will-change: transform;
+}
+
+/* 激活状态：正向扩散（覆盖屏幕） */
+.ink-transition-overlay.ink-unfold-forward {
+  animation: inkUnfoldForward 800ms var(--ease-unfold, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+}
+
+/* 激活状态：反向收缩（露出新章节） */
+.ink-transition-overlay.ink-unfold-reverse {
+  animation: inkUnfoldReverse 800ms var(--ease-unfold, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+}
+
+/* ============================================
+   关键帧定义
+   ============================================ */
+
+/* 正向：从中心扩散到全屏 */
+@keyframes inkUnfoldForward {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(2); /* 完全覆盖 */
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2); /* 保持覆盖，等待切换章节 */
+  }
+}
+
+/* 反向：从全屏收缩到中心 */
+@keyframes inkUnfoldReverse {
+  0% {
+    transform: translate(-50%, -50%) scale(2); /* 从覆盖状态开始 */
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0); /* 收缩到中心消失 */
+  }
+}
+
+/* ============================================
+   无障碍：减少运动
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-transition-overlay.ink-unfold-forward,
+  .ink-transition-overlay.ink-unfold-reverse {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  
+  /* 直接显示最终状态（无动画） */
+  .ink-transition-overlay.ink-unfold-forward {
+    transform: translate(-50%, -50%) scale(2) !important;
+  }
+  
+  .ink-transition-overlay.ink-unfold-reverse {
+    transform: translate(-50%, -50%) scale(0) !important;
+  }
+}
